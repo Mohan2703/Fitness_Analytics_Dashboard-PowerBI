@@ -1,0 +1,214 @@
+﻿Type,Name,Location,Expression
+Column,ActivityFactor,Slider_Activity,
+Column,Age,Users,
+Column,Age Category,Users,"
+VAR AvgAge = Users[Age]
+RETURN
+SWITCH(
+TRUE(),
+AvgAge < 18, ""Below 18"",
+AvgAge >= 18 && AvgAge <= 25, ""18 to 25"",
+AvgAge > 25 && AvgAge <= 40, ""25 to 40"",
+AvgAge > 40 && AvgAge <= 60, ""40 to 60"",
+AvgAge > 60, ""60+""
+)"
+Column,Age_Slider,Age_Slider,
+Column,Amount,Expenses,
+Column,Amount,Payments,
+Column,BMI,Users,
+Column,Category,Slider_Activity,
+Column,Category,Slider_Gender,
+Column,Codes,ColorCodes,
+Column,Color,ColorCodes,
+Column,Column,_Measures,
+Column,Date,Calendar,
+Column,Date,Expenses,
+Column,Day,Calendar,
+Column,DayName,Calendar,
+Column,DaySort,Calendar,
+Column,ExpenseType,Expenses,
+Column,Gender,Users,
+Column,Goal,Users,
+Column,Height_cm,Users,
+Column,Height_Slider,Height_Slider,
+Column,Icon,ColorCodes,
+Column,JoinDate,Users,
+Column,Membership,Users,
+Column,MembershipEnd,Users,
+Column,MembershipStart,Users,
+Column,Mode,Payments,
+Column,Month,Calendar,
+Column,MonthIndex,Calendar,
+Column,MonthName,Calendar,
+Column,PaymentDate,Payments,
+Column,Quarter,Calendar,
+Column,Refresh,RefreshTable,
+Column,Sort,Slider_Activity,
+Column,StartingWeight,Users,
+Column,Status,Payments,
+Column,Status,Users,
+Column,Trainer Name,Users,
+Column,UserID,Payments,
+Column,UserID,Users,
+Column,UserName,Users,
+Column,Week Num,Calendar,
+Column,WeekEnd/Day,Calendar,
+Column,Weight_Slider,Weight_Slider,
+Column,Year,Calendar,
+Column,Year Month,Calendar,
+Column,Year Month-No,Calendar,
+Measure,Age_Slider Value,Age_Slider,SELECTEDVALUE('Age_Slider'[Age_Slider])
+Measure,BMI,_Measures,"
+VAR WeightKg = SELECTEDVALUE(Weight_Slider[Weight_Slider])
+VAR HeightFeet = SELECTEDVALUE(Height_Slider[Height_Slider])
+VAR HeightMeters = HeightFeet * 0.3048
+RETURN ROUND(WeightKg / (HeightMeters * HeightMeters), 1)"
+Measure,BMI Color,_Measures,"
+VAR BMIValue = [BMI]
+RETURN
+    SWITCH(
+        TRUE(),
+        BMIValue < 18.5, ""#467AB5"",    // Underweight - Blue
+        BMIValue < 25, ""#77A95C"",      // Normal - Green
+        BMIValue < 30, ""#CD714C"",      // Overweight - Orange
+        ""#C94B4B""                      // Obese - Red
+    )"
+Measure,BMI Color Label,_Measures,"
+VAR BMIValue = [BMI]
+RETURN
+    SWITCH(
+        TRUE(),
+        BMIValue < 18.5, ""Underweight"",
+        BMIValue < 25, ""Normal"",
+        BMIValue < 30, ""Overweight"",
+        ""Obese""
+    )"
+Measure,BMR,_Measures,"
+VAR _Weight = SELECTEDVALUE(Weight_Slider[Weight_Slider])
+VAR Height = SELECTEDVALUE(Height_Slider[Height_Slider])
+VAR Age = SELECTEDVALUE(Age_Slider[Age_Slider])
+VAR Gender = SELECTEDVALUE(Slider_Gender[Category])
+RETURN
+    IF(
+        Gender = ""Male"",
+        (10 * _Weight) + (6.25 * Height) - (5 * Age) + 5,
+        (10 * _Weight) + (6.25 * Height) - (5 * Age) - 161
+    )"
+Measure,Completed_Days,_Measures,"
+DATEDIFF (
+    SELECTEDVALUE ( Users[MembershipStart] ),
+    MIN ( TODAY(), SELECTEDVALUE ( Users[MembershipEnd] ) ),
+    DAY
+)"
+Measure,Expenses,_Measures,SUM(Expenses[Amount])
+Measure,Extreme Weight Loss Calories,_Measures,[TDEE] * 0.70
+Measure,Height_Slider Value,Height_Slider,SELECTEDVALUE('Height_Slider'[Height_Slider])
+Measure,Last_Refresh,_Measures,"
+FORMAT(
+    FIRSTNONBLANK(RefreshTable[Refresh], ""None""),
+    ""dd-mmm @ hh:mm AM/PM""
+)"
+Measure,Membership_Days,_Measures,"
+DATEDIFF (
+    SELECTEDVALUE ( Users[MembershipStart], TODAY()),
+    SELECTEDVALUE ( Users[MembershipEnd] ),
+    DAY
+)
+"
+Measure,Mild Weight Loss Calories,_Measures,[TDEE] * 0.92
+Measure,Normal Weight Loss Calories,_Measures,[TDEE] * 0.85
+Measure,Profit,_Measures,[Revenue] - [Expenses]
+Measure,Progress_Percent,_Measures,"DIVIDE ( [Completed_Days], [Membership_Days], 0 )*100"
+Measure,Remaining_Days,_Measures,[Membership_Days] - [Completed_Days]
+Measure,Revenue,_Measures,SUM(Payments[Amount])
+Measure,SVG_BarChart1,_Measures,"
+VAR ProgressValue = [Progress_Percent]
+VAR BarWidth = 260
+VAR ProgressWidth = BarWidth * (ProgressValue / 100)
+VAR Select_Color = ""#E66C37""
+VAR SVG_Data_URL = ""data:image/svg+xml;utf8,""
+VAR SVG =
+    ""<svg width='400' height='40' xmlns='http://www.w3.org/2000/svg'>"" &
+        ""<rect x='10' y='10' width='"" & BarWidth & ""' height='20' rx='10' ry='10' fill='#555' />"" &
+        ""<rect x='10' y='10' width='"" & ProgressWidth & ""' height='20' rx='10' ry='10' fill='"" & Select_Color & ""' />"" &
+        ""<text x='360' y='25' font-family='Arial' font-size='25' font-weight='bold' fill='white' text-anchor='end' alignment-baseline='middle'>"" &
+            ROUND(ProgressValue, 0) & ""%"" &
+        ""</text>"" &
+    ""</svg>""
+RETURN
+    SVG_Data_URL & SVG"
+Measure,TDEE,_Measures,"
+VAR BMR_Value = [BMR]
+VAR Activity = SELECTEDVALUE(Slider_Activity[ActivityFactor])
+RETURN BMR_Value * Activity"
+Measure,User_Gold,_Measures,"CALCULATE([Users],Users[Membership] = ""Gold"")"
+Measure,User_Platinum,_Measures,"CALCULATE([Users],Users[Membership] = ""Platinum"")"
+Measure,User_Silver,_Measures,"CALCULATE([Users],Users[Membership] = ""Silver"")"
+Measure,Users,_Measures,COUNT(Users[UserID])
+Measure,Users_Color,_Measures,"
+var maxuser = MAXX(ALL('Calendar'[Month],'Calendar'[MonthIndex]),[Users])
+var minuser = MINX(ALL('Calendar'[Month], 'Calendar'[MonthIndex]),[Users])
+
+RETURN 
+SWITCH (
+    TRUE(),
+    [Users] = maxuser, ""Green"",   -- Highlight Max in Green
+    [Users] = minuser, ""Red"",     -- Highlight Min in Red
+    ""Gray""                        -- All others Gray
+)"
+Measure,Weight_Slider Value,Weight_Slider,SELECTEDVALUE('Weight_Slider'[Weight_Slider])
+Relationship,'Calendar'[Date] *[<-]1 'LocalDateTable_a0a89e4d-9703-4d84-a16b-c14325838872'[Date],,'Calendar'[Date] *[<-]1 'LocalDateTable_a0a89e4d-9703-4d84-a16b-c14325838872'[Date]
+Relationship,'Expenses'[Date] *[<-]1 'Calendar'[Date],,'Expenses'[Date] *[<-]1 'Calendar'[Date]
+Relationship,'Payments'[PaymentDate] *[<-]1 'Calendar'[Date],,'Payments'[PaymentDate] *[<-]1 'Calendar'[Date]
+Relationship,'Payments'[UserID] 1[<->]1 'Users'[UserID],,'Payments'[UserID] 1[<->]1 'Users'[UserID]
+Relationship,'RefreshTable'[Refresh] *[<-]1 'LocalDateTable_dcbadf01-1007-4ac9-81cd-6e5958480974'[Date],,'RefreshTable'[Refresh] *[<-]1 'LocalDateTable_dcbadf01-1007-4ac9-81cd-6e5958480974'[Date]
+Relationship,'Users'[JoinDate] *[<-]1 'LocalDateTable_c87d088d-1fae-4f8b-9311-edb7f1793cf3'[Date],,'Users'[JoinDate] *[<-]1 'LocalDateTable_c87d088d-1fae-4f8b-9311-edb7f1793cf3'[Date]
+Relationship,'Users'[MembershipEnd] *[<-]1 'LocalDateTable_f8d981f7-1973-40cf-a6e0-ea77fb88f173'[Date],,'Users'[MembershipEnd] *[<-]1 'LocalDateTable_f8d981f7-1973-40cf-a6e0-ea77fb88f173'[Date]
+Relationship,'Users'[MembershipStart] *[<-]1 'LocalDateTable_f7469143-e405-4fec-bf57-ea86d56fc890'[Date],,'Users'[MembershipStart] *[<-]1 'LocalDateTable_f7469143-e405-4fec-bf57-ea86d56fc890'[Date]
+Relationship,'Users'[UserID] 1[<->]1 'Payments'[UserID],,'Users'[UserID] 1[<->]1 'Payments'[UserID]
+Table,_Measures,,"Row(""Column"", BLANK())"
+Table,Age_Slider,,"GENERATESERIES(0, 70, 1)"
+Table,Calendar,,"
+ADDCOLUMNS(
+CALENDAR(DATE(2024,01,01),DATE(2024,12,31)),
+
+--Year/Quarter/Month
+""Year"", YEAR([Date]),
+""Quarter"",""Q"" & QUARTER([Date]),
+""MonthIndex"", MONTH([Date]),
+""Month"", FORMAT([Date],""mmm"") ,
+""MonthName"", FORMAT([Date],""mmmm"") ,
+""Year Month-No"", FORMAT([Date], ""YYYY-MM""),
+""Year Month"", FORMAT([Date], ""YYYY MMM""),
+-- Day info
+""Day"", DAY([Date]),
+""DayName"", FORMAT([Date],""ddd""),
+""DaySort"",WEEKDAY([Date],2),
+""WeekEnd/Day"", IF(WEEKDAY([Date], 2) > 5, ""Weekend"", ""Weekday""),
+-- Week info
+""Week Num"", WEEKNUM([Date], 2)
+)"
+Table,ColorCodes,,
+Table,Expenses,,
+Table,Height_Slider,,"GENERATESERIES(0.1, 11, 0.1)"
+Table,Payments,,
+Table,RefreshTable,,
+Table,Slider_Activity,,"
+DATATABLE(
+    ""Category"", STRING,
+    ""Sort"", INTEGER,
+    ""ActivityFactor"", DOUBLE,
+    {
+        {""Basal Metabolic Rate (BMR)"", 1, 1.0},
+        {""Sedentary: little or no exercise"", 2, 1.2},
+        {""Light: exercise 1-3 times/week"", 3, 1.375},
+        {""Moderate: exercise 4-5 times/week"", 4, 1.55},
+        {""Active: daily exercise or intense exercise 3-4 times/week"", 5, 1.725},
+        {""Very Active: intense exercise 6-7 times/week"", 6, 1.9},
+        {""Extra Active: very intense exercise daily, or physical job"", 7, 2.0}
+    }
+)"
+Table,Slider_Gender,,"
+DATATABLE(""Category"", STRING,{{""Male""},{""Female""}})"
+Table,Users,,
+Table,Weight_Slider,,"GENERATESERIES(0, 150, 0.2)"
