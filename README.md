@@ -23,9 +23,10 @@
 $\textsf{\color{blue}{View Problem Statement ➡️}}$
 </summary><br>
 
-The Fitness Dashboard provides a 360° view of a gym’s operational and financial performance.
-- It integrates user, payment, and expense data to deliver insights into membership trends, revenue growth, and cost analysis.
-- This report helps management make data-driven decisions about membership performance, profitability, and expense control.
+The **Fitness Dashboard** provides a 360° view of a gym’s **operational, financial, and health performance.**
+- It integrates user, payment, and expense data to deliver insights into **membership trends, profitability, and fitness metrics.**
+- The dashboard allows users to **interactively analyze data** and even input their own **Height, Weight, and BMI** to visualize personal fitness progress.
+- This report helps management make **data-driven decisions** about membership performance, profitability, and expense control.
 </details>
 
 
@@ -155,6 +156,20 @@ $\textsf{\color{blue}{Power BI: View Created Dax Measures, Columns, Tables ➡�
 2. Membership Duration = DATEDIFF(Users[MembershipStart], Users[MembershipEnd], DAY)
 3. BMI Category = IF(Users[BMI] < 18.5, "Underweight", IF(Users[BMI] < 25, "Normal", "Overweight"))
 ```
+**⚙️ User Input Parameters (What-If Analysis):**
+- The dashboard includes interactive input parameters that allow users to simulate and visualize personalized health metrics:
+```
+| Parameter       | Description               | Purpose                              |
+| --------------- | ------------------------- | ------------------------------------ |
+| **Height (cm)** | User-defined height input | Used to calculate personalized BMI   |
+| **Weight (kg)** | User-defined weight input | Allows tracking weight change impact |
+| **BMI Goal**    | User-defined target BMI   | Compares actual vs target progress   |
+```
+- 💡 These parameters are linked to dynamic DAX measures that instantly update visuals such as:
+  - BMI category gauge
+  - Ideal weight comparison chart
+  - Health progress cards
+- This interactivity enhances user engagement and provides an individualized experience within the dashboard.
 
 **For More Measures Refer [This](MetaData.csv)**
 </details>
@@ -187,7 +202,6 @@ $\textsf{\color{blue}{View Images ➡️}}$
 > <img width="600" height="430" alt="Image" src="https://github.com/user-attachments/assets/1bd16b2f-c2c6-4f53-a78e-eee86d1dd38c" /> <br> 
 </details>
 
-
 ## Findings
 <details>
 <summary>
@@ -196,12 +210,14 @@ $\textsf{\color{blue}{View Findings ➡️}}$
 
 - 📆 Revenue shows consistent growth across months, with a clear increase after new member enrollments.
 - 🏋️‍♀️ Gold membership has the highest share of users and contributes the largest revenue portion.
-- 💸 Expenses peak during equipment upgrades and seasonal events.
+- 💪 Users can simulate their BMI to track progress or set new goals dynamically.
+- 💸 Expenses peak during equipment upgrades and training events.
 - 📈 Profit margin remains stable despite rising operational costs.
 - 🧑‍🏫 Trainer performance varies across membership types, indicating targeted improvement areas.
 - 💰 Revenue growth observed in Q2 with stable profit margins
 - 🏋️ Active members exceed 85%, showing strong engagement
 - 📅 Most new memberships start between January–March
+- 📆 Revenue has shown steady month-on-month growth.
 </details>
 
 
