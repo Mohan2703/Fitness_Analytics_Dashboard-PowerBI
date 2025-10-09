@@ -120,9 +120,9 @@ $\textsf{\color{blue}{View Modelling ➡️}}$
 
 <img width="600" height="430" alt="Image" src="https://github.com/user-attachments/assets/e0b9e7bb-eecf-4eb2-8e7f-864e0b697b67" /> <br>
 
-`Calendar[Date] → 1 : * → Expenses[Date]`
-`Calendar[Date] → 1 : * → Payments[PaymentDate]`
-`Users[UserID] → 1 : 1 → Payments[UserID]`
+- `Calendar[Date] → 1 : * → Expenses[Date]`
+- `Calendar[Date] → 1 : * → Payments[PaymentDate]`
+- `Users[UserID] → 1 : 1 → Payments[UserID]`
 
 **Purpose:**
 - Enables dynamic time-based KPIs and trend analysis (monthly, quarterly, yearly)
